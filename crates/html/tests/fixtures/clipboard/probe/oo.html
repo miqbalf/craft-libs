@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>cpw0 onlyoffice host</title>
+<style>html,body,#ph{margin:0;height:100%;width:100%}</style>
+<script src="http://127.0.0.1:18090/web-apps/apps/api/documents/api.js"></script></head>
+<body><div id="ph"></div>
+<script>
+window.__ooReady = false;
+new DocsAPI.DocEditor('ph', {
+  documentType: 'word',
+  document: { fileType: 'docx', key: 'cpw0-' + Date.now(), title: 'cpw0-sample.docx',
+    url: 'http://localhost/example/download?fileName=cpw0-sample.docx&useraddress=172.17.0.1' },
+  editorConfig: { mode: 'edit', lang: 'en', user: { id: 'uid-1', name: 'Probe' },
+    callbackUrl: 'http://localhost/example/track?filename=cpw0-sample.docx&useraddress=172.17.0.1' },
+  events: { onDocumentReady: () => { window.__ooReady = true; } },
+  width: '100%', height: '100%'
+});
+</script></body></html>

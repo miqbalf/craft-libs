@@ -1,0 +1,393 @@
+{
+  "chromiumVersion": "131.0.6778.33",
+  "mode": "headless",
+  "chrhl-synthetic": {
+    "__step": "S6",
+    "s1_write_png": "ok",
+    "s1_paste": {
+      "types": [
+        "Files"
+      ],
+      "data": {
+        "Files": {
+          "len": 0,
+          "head": ""
+        }
+      },
+      "items": [
+        {
+          "kind": "file",
+          "type": "image/png"
+        }
+      ],
+      "files": [
+        {
+          "name": "image.png",
+          "type": "image/png",
+          "size": 5093
+        }
+      ],
+      "filesLength": 1
+    },
+    "s1_read": {
+      "items": [
+        {
+          "types": [
+            "image/png"
+          ],
+          "blobs": {
+            "image/png": {
+              "size": 5093,
+              "type": "image/png"
+            }
+          }
+        }
+      ]
+    },
+    "s2_write": "ok",
+    "s2_paste": {
+      "types": [
+        "text/plain",
+        "text/html",
+        "Files"
+      ],
+      "data": {
+        "text/plain": {
+          "len": 8,
+          "head": "bold red"
+        },
+        "text/html": {
+          "len": 142,
+          "head": "<html><head></head><body><p><b>bold</b> <span style=\"color:#c00000\">red</span></p><img src=\"data:image/png;base64,iVBORw0KGgo=\"></body></html>"
+        },
+        "Files": {
+          "len": 0,
+          "head": ""
+        }
+      },
+      "items": [
+        {
+          "kind": "string",
+          "type": "text/plain"
+        },
+        {
+          "kind": "string",
+          "type": "text/html"
+        },
+        {
+          "kind": "file",
+          "type": "image/png"
+        }
+      ],
+      "files": [
+        {
+          "name": "image.png",
+          "type": "image/png",
+          "size": 5093
+        }
+      ],
+      "filesLength": 1
+    },
+    "s2_read": {
+      "items": [
+        {
+          "types": [
+            "text/plain",
+            "text/html",
+            "image/png"
+          ],
+          "blobs": {
+            "text/plain": {
+              "size": 8,
+              "type": "text/plain",
+              "text": "bold red"
+            },
+            "text/html": {
+              "size": 103,
+              "type": "text/html",
+              "text": "<p><b>bold</b> <span style=\"color:#c00000\">red</span></p><img src=\"data:image/png;base64,iVBORw0KGgo=\">"
+            },
+            "image/png": {
+              "size": 5093,
+              "type": "image/png"
+            }
+          }
+        }
+      ]
+    },
+    "s3_rtf_write": "NotAllowedError: Failed to execute 'write' on 'Clipboard': Type text/rtf not supported on write.",
+    "s3_web_custom_write": "ok",
+    "s3_paste": {
+      "types": [
+        "text/plain"
+      ],
+      "data": {
+        "text/plain": {
+          "len": 5,
+          "head": "plain"
+        }
+      },
+      "items": [
+        {
+          "kind": "string",
+          "type": "text/plain"
+        }
+      ],
+      "files": [],
+      "filesLength": 0
+    },
+    "s3_read": {
+      "items": [
+        {
+          "types": [
+            "web application/x-craft-test",
+            "text/plain"
+          ],
+          "blobs": {
+            "web application/x-craft-test": {
+              "size": 11,
+              "type": "web application/x-craft-test",
+              "text": "{\"craft\":1}"
+            },
+            "text/plain": {
+              "size": 5,
+              "type": "text/plain",
+              "text": "plain"
+            }
+          }
+        }
+      ]
+    },
+    "s3_read_unsanitized_html": {
+      "items": [
+        {
+          "types": [
+            "web application/x-craft-test",
+            "text/plain"
+          ],
+          "blobs": {
+            "web application/x-craft-test": {
+              "size": 11,
+              "type": "web application/x-craft-test",
+              "text": "{\"craft\":1}"
+            },
+            "text/plain": {
+              "size": 5,
+              "type": "text/plain",
+              "text": "plain"
+            }
+          }
+        }
+      ]
+    },
+    "s4_copy_log": [
+      {
+        "typesAfterSet": [
+          "text/plain",
+          "text/html",
+          "text/rtf",
+          "application/x-craft-test"
+        ]
+      }
+    ],
+    "s4_paste": {
+      "types": [
+        "text/plain",
+        "text/html",
+        "application/x-craft-test",
+        "text/rtf"
+      ],
+      "data": {
+        "text/plain": {
+          "len": 10,
+          "head": "sync plain"
+        },
+        "text/html": {
+          "len": 30,
+          "head": "<p><i>sync</i> <u>html</u></p>"
+        },
+        "application/x-craft-test": {
+          "len": 11,
+          "head": "{\"craft\":2}"
+        },
+        "text/rtf": {
+          "len": 0,
+          "head": ""
+        }
+      },
+      "items": [
+        {
+          "kind": "string",
+          "type": "text/plain"
+        },
+        {
+          "kind": "string",
+          "type": "text/html"
+        },
+        {
+          "kind": "string",
+          "type": "application/x-craft-test"
+        },
+        {
+          "kind": "string",
+          "type": "text/rtf"
+        }
+      ],
+      "files": [],
+      "filesLength": 0
+    },
+    "s4_read": {
+      "items": [
+        {
+          "types": [
+            "text/plain",
+            "text/html"
+          ],
+          "blobs": {
+            "text/plain": {
+              "size": 10,
+              "type": "text/plain",
+              "text": "sync plain"
+            },
+            "text/html": {
+              "size": 30,
+              "type": "text/html",
+              "text": "<p><i>sync</i> <u>html</u></p>"
+            }
+          }
+        }
+      ]
+    },
+    "s5_lo_paste": {
+      "types": [
+        "text/plain",
+        "text/html",
+        "text/rtf"
+      ],
+      "data": {
+        "text/plain": {
+          "len": 2,
+          "head": "lo"
+        },
+        "text/html": {
+          "len": 4309,
+          "head": "<!DOCTYPE html>\n<html>\n<head>\n\t<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\"/>\n\t<title>CP-W0 rich sample</title>\n\t<meta name=\"generator\" content=\"LibreOffice 24.2.7.2 (Linux)\"/>\n\t<meta name=\"created\" content=\"00:00:00\"/>\n\t<meta name=\"changed\" content=\"00:00:00\"/>\n\t<meta name=\"Ap"
+        },
+        "text/rtf": {
+          "len": 0,
+          "head": ""
+        }
+      },
+      "items": [
+        {
+          "kind": "string",
+          "type": "text/plain"
+        },
+        {
+          "kind": "string",
+          "type": "text/html"
+        },
+        {
+          "kind": "string",
+          "type": "text/rtf"
+        }
+      ],
+      "files": [],
+      "filesLength": 0
+    },
+    "s6_read_no_grant": {
+      "items": [],
+      "error": "NotAllowedError: Failed to execute 'read' on 'Clipboard': Read permission denied."
+    }
+  },
+  "chrhl-onlyoffice": {
+    "setData": [
+      {
+        "frame": "http://127.0.0.1:18090/10.0.0-4b7b532a3e070437be099b8ce8d66115/web-apps/apps/documenteditor/main/index.html?_dc=10.0.0-1",
+        "type": "text/plain",
+        "len": 270,
+        "head": "Clipboard Sample Heading\r\nPlain, bold, italic, underline and all three.\r\nCourier 14pt dark red then Georgia 9pt blue.\r\nA link: example.com/craft.\r\n\uf0b7\tBullet one\r\n\uf0b7\tBullet two\r\n\uf0b7\tNested bullet\r\n1.\tNumber one\r\n2.\tNumber two\r\nA1\tB1 bold\r\nA2\tB2\r\nInline image:  after image.\r\n"
+      },
+      {
+        "frame": "http://127.0.0.1:18090/10.0.0-4b7b532a3e070437be099b8ce8d66115/web-apps/apps/documenteditor/main/index.html?_dc=10.0.0-1",
+        "type": "text/html",
+        "len": 22449,
+        "head": "<h1 style=\"mso-pagination:none;page-break-after:avoid;margin-top:12.000000000000002pt;margin-bottom:6.000000000000001pt;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\" class=\"docData;DOCY;v5;10145;BQiAAgAAEYQCAAAGiAIAAAMSFAAABWAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "frame": "http://127.0.0.1:18090/10.0.0-4b7b532a3e070437be099b8ce8d66115/web-apps/apps/documenteditor/main/index.html?_dc=10.0.0-1",
+        "type": "text/x-custom",
+        "len": 13568,
+        "head": "asc_internalData2;docData;DOCY;v5;10145;BQiAAgAAEYQCAAAGiAIAAAMSFAAABWAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "frame": "http://127.0.0.1:18090/10.0.0-4b7b532a3e070437be099b8ce8d66115/web-apps/apps/documenteditor/main/index.html?_dc=10.0.0-1",
+        "copyEventTypesAtWindow": [
+          "text/plain",
+          "text/html",
+          "text/x-custom"
+        ],
+        "defaultPrevented": true
+      }
+    ],
+    "paste": {
+      "types": [
+        "text/plain",
+        "text/html",
+        "text/x-custom"
+      ],
+      "data": {
+        "text/plain": {
+          "len": 270,
+          "head": "Clipboard Sample Heading\r\nPlain, bold, italic, underline and all three.\r\nCourier 14pt dark red then Georgia 9pt blue.\r\nA link: example.com/craft.\r\n\uf0b7\tBullet one\r\n\uf0b7\tBullet two\r\n\uf0b7\tNested bullet\r\n1.\tNumber one\r\n2.\tNumber two\r\nA1\tB1 bold\r\nA2\tB2\r\nInline image:  after image.\r\n"
+        },
+        "text/html": {
+          "len": 22449,
+          "head": "<h1 style=\"mso-pagination:none;page-break-after:avoid;margin-top:12.000000000000002pt;margin-bottom:6.000000000000001pt;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\" class=\"docData;DOCY;v5;10145;BQiAAgAAEYQC"
+        },
+        "text/x-custom": {
+          "len": 13568,
+          "head": "asc_internalData2;docData;DOCY;v5;10145;BQiAAgAAEYQCAAAGiAIAAAMSFAAABWAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "items": [
+        {
+          "kind": "string",
+          "type": "text/plain"
+        },
+        {
+          "kind": "string",
+          "type": "text/html"
+        },
+        {
+          "kind": "string",
+          "type": "text/x-custom"
+        }
+      ],
+      "files": [],
+      "filesLength": 0
+    },
+    "read": {
+      "items": [
+        {
+          "types": [
+            "text/plain",
+            "text/html"
+          ],
+          "blobs": {
+            "text/plain": {
+              "size": 276,
+              "type": "text/plain",
+              "text": "Clipboard Sample Heading\r\nPlain, bold, italic, underline and all three.\r\nCourier 14pt dark red then Georgia 9pt blue.\r\nA link: example.com/craft.\r\n\uf0b7\tBullet one\r\n\uf0b7\tBullet two\r\n\uf0b7\tNested bullet\r\n1.\tNumber one\r\n2.\tNumber two\r\nA1\tB1 bold\r\nA2\tB2\r\nInline image:  after image.\r\n"
+            },
+            "text/html": {
+              "size": 22463,
+              "type": "text/html",
+              "text": "<h1 style=\"mso-pagination:none;page-break-after:avoid;margin-top:12.000000000000002pt;margin-bottom:6.000000000000001pt;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\" class=\"docData;DOCY;v5;10145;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\"><span style=\"font-family:'Liberation Serif';font-size:24pt;color:#000000;mso-style-textfill-fill-color:#000000\"><b>Clipboard Sample Heading</b></span></h1><p style=\"mso-pagination:none;line-height:114%;margin-top:0pt;margin-bottom:7pt;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">Plain, </span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\"><b>bold</b></span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">, </span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\"><i>italic</i></span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">, </span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\"><u>underline</u></span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\"> and </span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\"><u><i><b>all three</b></i></u></span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">.</span></p><p style=\"mso-pagination:none;line-height:114%;margin-top:0pt;margin-bottom:7pt;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\"><span style=\"font-family:'Courier New';font-size:14pt;color:#c00000;mso-style-textfill-fill-color:#c00000\">Courier 14pt dark red</span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\"> then </span><span style=\"font-family:'Georgia';font-size:9pt;color:#1f4e79;mso-style-textfill-fill-color:#1f4e79\">Georgia 9pt blue</span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">.</span></p><p style=\"mso-pagination:none;line-height:114%;margin-top:0pt;margin-bottom:7pt;border:none;border-left:none;border-top:none;border-right:none;border-bottom:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">A link: </span><a href=\"https://example.com/craft\" title=\"https://example.com/craft\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000080;mso-style-textfill-fill-color:#000080\"><u>example.com/craft</u></span></a><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">.</span></p><ul style=\"padding-left:35pt\"><li style=\"list-style-type: disc\"><p style=\"mso-pagination:none;line-height:114%;margin-top:0pt;margin-bottom:0pt;tab-stops:1.2505972222222221cm;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">Bullet one</span></p></li><li style=\"list-style-type: disc\"><p style=\"mso-pagination:none;line-height:114%;margin-top:0pt;margin-bottom:0pt;tab-stops:1.2505972222222221cm;border:none;border-left:none;border-top:none;border-right:none;border-bottom:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">Bullet two</span></p><ul style=\"padding-left:35pt\"><li style=\"list-style-type: disc\"><p style=\"mso-pagination:none;line-height:114%;margin-top:0pt;margin-bottom:7pt;tab-stops:1.2505972222222221cm 2.5011944444444443cm;border:none;border-left:none;border-top:none;border-right:none;border-bottom:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">Nested bullet</span></p></li></ul></li></ul><ol style=\"padding-left:35pt\"><li style=\"list-style-type: decimal\"><p style=\"mso-pagination:none;line-height:114%;margin-top:0pt;margin-bottom:0pt;tab-stops:1.2505972222222221cm;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">Number one</span></p></li><li style=\"list-style-type: decimal\"><p style=\"mso-pagination:none;line-height:114%;margin-top:0pt;margin-bottom:7pt;tab-stops:1.2505972222222221cm;border:none;border-left:none;border-top:none;border-right:none;border-bottom:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">Number two</span></p></li></ol><table cellspacing=\"0\" border=\"0\" cellpadding=\"0\" style=\"margin-left:-0.35000000000000003pt;mso-padding-alt:3.0000000000000004pt 3.0000000000000004pt 3.0000000000000004pt 3.0000000000000004pt;border-left:none;border-top:none;border-right:none;border-bottom:none;mso-border-insidev:none;mso-border-insideh:none;\"><tbody><tr><td width=\"29\" style=\"width:22.000000000000004pt;padding:0pt 5.3858267716535435pt 0pt 5.3858267716535435pt;border-left:0.7499999999999999pt solid #808080;border-top:0.7499999999999999pt solid #808080;border-right:0.7499999999999999pt solid #808080;border-bottom:0.25pt solid #808080;\"><p style=\"mso-pagination:none;margin-top:0pt;margin-bottom:0pt;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">A1</span></p></td><td width=\"62\" style=\"width:46.8pt;padding:0pt 5.3858267716535435pt 0pt 5.3858267716535435pt;border-left:0.25pt solid #808080;border-top:0.7499999999999999pt solid #808080;border-right:0.7499999999999999pt solid #808080;border-bottom:0.25pt solid #808080;\"><p style=\"mso-pagination:none;margin-top:0pt;margin-bottom:0pt;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\"><b>B1 bold</b></span></p></td></tr><tr><td width=\"29\" style=\"width:22.000000000000004pt;padding:0pt 5.3858267716535435pt 0pt 5.3858267716535435pt;border-left:0.7499999999999999pt solid #808080;border-top:none;border-right:0.7499999999999999pt solid #808080;border-bottom:0.7499999999999999pt solid #808080;\"><p style=\"mso-pagination:none;margin-top:0pt;margin-bottom:0pt;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">A2</span></p></td><td width=\"62\" style=\"width:46.8pt;padding:0pt 5.3858267716535435pt 0pt 5.3858267716535435pt;border-left:0.25pt solid #808080;border-top:none;border-right:0.7499999999999999pt solid #808080;border-bottom:0.7499999999999999pt solid #808080;\"><p style=\"mso-pagination:none;margin-top:0pt;margin-bottom:0pt;border:none;mso-border-left-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">B2</span></p></td></tr></tbody></table><p style=\"mso-pagination:none;line-height:114%;margin-top:0pt;margin-bottom:7pt;border:none;border-left:none;border-top:none;border-right:none;border-bottom:none;mso-border-between:none\"><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\">Inline image: </span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\"><img style=\"max-width:100%;\" width=\"24\" height=\"16\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAAXNSR0IArs4c6QAAADxJREFUOE9jVFBQ+M9AQ8AIsuBBQgLRVvznaSBareIUBYZRC/AG12gQEUxNo0E0GkTYQ2BwlkUEY4sCBQAF9k4BE05ThgAAAABJRU5ErkJggg==\"></span><span style=\"font-family:'Liberation Serif';font-size:12pt;color:#000000;mso-style-textfill-fill-color:#000000\"> after image.</span></p>"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
