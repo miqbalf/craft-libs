@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>cpw0 capture</title></head>
+<body>
+<div id="pa" contenteditable="true" style="width:600px;height:300px;border:1px solid #888">paste here</div>
+<button id="btn">gesture</button>
+<script>
+window.__pastes = [];
+window.__copies = [];
+async function fileInfo(f) {
+  const buf = new Uint8Array(await f.arrayBuffer());
+  let bin = ''; for (const b of buf) bin += String.fromCharCode(b);
+  return { name: f.name, type: f.type, size: f.size, b64: btoa(bin) };
+}
+document.addEventListener('paste', (e) => {
+  const dt = e.clipboardData;
+  const rec = { types: Array.from(dt.types), data: {}, items: [], files: [] };
+  for (const t of dt.types) { try { rec.data[t] = dt.getData(t); } catch (err) { rec.data[t] = 'ERR ' + err; } }
+  for (const t of ['text/html', 'text/plain', 'text/rtf', 'text/uri-list', 'application/x-craft-test', 'image/png']) {
+    if (!(t in rec.data)) { try { const v = dt.getData(t); if (v) rec.data['(probe) ' + t] = v; } catch (err) {} }
+  }
+  const filePromises = [];
+  for (const it of Array.from(dt.items)) {
+    rec.items.push({ kind: it.kind, type: it.type });
+    if (it.kind === 'file') { const f = it.getAsFile(); if (f) filePromises.push(fileInfo(f)); }
+  }
+  rec.filesLength = dt.files.length;
+  e.preventDefault();
+  Promise.all(filePromises).then((fs) => { rec.files = fs; window.__pastes.push(rec); });
+});
+document.addEventListener('copy', (e) => {
+  if (!window.__copyPayload) return;
+  for (const [t, v] of Object.entries(window.__copyPayload)) {
+    try { e.clipboardData.setData(t, v); } catch (err) { window.__copies.push({ setDataError: t + ': ' + err }); }
+  }
+  window.__copies.push({ typesAfterSet: Array.from(e.clipboardData.types) });
+  e.preventDefault();
+});
+async function readAsync(opts) {
+  const out = { items: [] };
+  try {
+    const items = opts ? await navigator.clipboard.read(opts) : await navigator.clipboard.read();
+    for (const it of items) {
+      const rec = { types: Array.from(it.types), blobs: {} };
+      for (const t of it.types) {
+        const b = await it.getType(t);
+        if (t.startsWith('image/')) { rec.blobs[t] = { size: b.size, type: b.type }; }
+        else { rec.blobs[t] = { size: b.size, type: b.type, text: await b.text() }; }
+      }
+      out.items.push(rec);
+    }
+  } catch (err) { out.error = String(err); }
+  return out;
+}
+window.readAsync = readAsync;
+</script>
+</body></html>
