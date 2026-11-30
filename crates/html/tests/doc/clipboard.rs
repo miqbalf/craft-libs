@@ -146,3 +146,67 @@ fn libreoffice_font_elements_carry_the_formatting() {
     assert!(fmt_of(&f, "all three").bold);
     assert!(paras(&f).iter().any(|p| p.inlines.iter().any(|i| matches!(i, Inline::Image(_)))), "the embedded picture");
 }
+
+/// The number format of a list item's label, as text (`Decimal`, `LowerLetter`, …), and its
+/// level text (`%2)`).
+fn label_of(f: &Flow, start: &str) -> (String, String) {
+    let li = list(f, start).unwrap_or_else(|| panic!("{start:?} is no list item"));
+    let l = li.label.unwrap_or_else(|| panic!("{start:?} has no label: {li:?}"));
+    (format!("{:?}", l.format), l.text(li.level))
+}
+
+/// Word's list levels keep their number format and the text around the number (`1)`, `a)`,
+/// `(i)`), as the page's `@list` rules say (`mso-level-number-format`, `mso-level-text`).
+#[test]
+fn word_list_levels_keep_their_number_formats() {
+    let f = parse(&fixture("word/upstream-ooxml/word-numbered.html"));
+    assert_eq!(label_of(&f, "Step one"), ("Decimal".into(), "%1)".into()));
+    assert_eq!(label_of(&f, "Sub step a"), ("LowerLetter".into(), "%2)".into()));
+    assert_eq!(label_of(&f, "Sub sub step"), ("LowerRoman".into(), "%3)".into()));
+    assert_eq!(label_of(&f, "Step two"), ("Decimal".into(), "%1)".into()));
+    // Upper case, a prefix, and a level with no format of its own (decimal).
+    let html = "<style>@list l0:level1 {mso-level-number-format:alpha-upper; mso-level-text:\"%1\\.\";}\n\
+        @list l0:level2 {mso-level-number-format:roman-upper; mso-level-text:\"\\(%2\\)\";}\n\
+        @list l0:level3 {mso-level-text:\"%3\\.\";}</style>\
+        <p style='mso-list:l0 level1 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>A.</span><![endif]>Upper</p>\
+        <p style='mso-list:l0 level2 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>(I)</span><![endif]>Roman</p>\
+        <p style='mso-list:l0 level3 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>1.</span><![endif]>Plain</p>";
+    let f = parse(html);
+    assert_eq!(label_of(&f, "Upper"), ("UpperLetter".into(), "%1.".into()));
+    assert_eq!(label_of(&f, "Roman"), ("UpperRoman".into(), "(%2)".into()));
+    assert_eq!(label_of(&f, "Plain"), ("Decimal".into(), "%3.".into()));
+    // Bullets stay bullets.
+    let f = parse(&fixture("word/upstream-ooxml/word-bullets.html"));
+    let first = list(&f, "First bullet").expect("a list item");
+    assert!(!first.ordered && first.label.is_none_or(|l| format!("{:?}", l.format) == "Bullet"), "{first:?}");
+}
+
+/// A list item's `list-style-type` (Google Docs, ONLYOFFICE, LibreOffice) is its number format.
+#[test]
+fn list_style_types_are_number_formats() {
+    let raw = fixture("google-docs/upstream-mr0grog/lists.copy.html");
+    let html: String = raw.lines().map(str::trim).collect();
+    let f = parse(&html);
+    let lower = paras(&f).into_iter().find(|p| p.list.and_then(|l| l.label).is_some_and(|l| format!("{:?}", l.format) == "LowerLetter"));
+    assert!(lower.is_some(), "Google Docs' lower-alpha level keeps its letters");
+    let f = parse("<ol><li style=\"list-style-type:upper-roman\">big</li><li style=\"list-style-type:lower-roman\">small</li></ol>");
+    assert_eq!(label_of(&f, "big").0, "UpperRoman");
+    assert_eq!(label_of(&f, "small").0, "LowerRoman");
+    let f = parse("<ol style=\"list-style-type:upper-alpha\"><li>outer</li></ol>");
+    assert_eq!(label_of(&f, "outer").0, "UpperLetter", "the list's own type");
+}
+
+/// A copy's HTML writes a level's number format where it isn't decimal, so the letters and
+/// numerals come back when it is pasted (into another window, or another editor).
+#[test]
+fn number_formats_survive_a_copy() {
+    let f = parse(
+        "<ol><li>one</li><ol><li style=\"list-style-type:lower-alpha\">sub</li><ol><li style=\"list-style-type:lower-roman\">deep</li></ol></ol></ol>",
+    );
+    let html = craft_html::doc::export_flow(&f, "en");
+    assert!(html.contains("list-style-type:lower-alpha") && html.contains("list-style-type:lower-roman"), "{html}");
+    assert!(!html.contains("list-style-type:decimal"), "decimal is CSS's own: {html}");
+    let back = parse(&html);
+    assert_eq!(label_of(&back, "sub").0, "LowerLetter");
+    assert_eq!(label_of(&back, "deep").0, "LowerRoman");
+}

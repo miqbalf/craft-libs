@@ -4,6 +4,7 @@ use super::{
     Align, Arc, Cell, FBlock, FTable, Flow, Fmt, Inline, Kind, LineSpacing, ListInfo, Meta, Para, Rgb, Spacing, VAlign, data_uri, make_img, model,
     parse_color,
 };
+use craft_wordmodel::section::NumFormat;
 
 /// Open elements kept at most (deeper start tags are ignored).
 const MAX_STACK: usize = 256;
@@ -65,6 +66,8 @@ struct ListHint {
     level: Option<u8>,
     /// Word's list paragraph: its list (`lfo`) and that it is one without `ul`/`ol` around it.
     word_list: Option<u32>,
+    /// How the item's level shows its number (`a)`, `(iv)`), when the markup says.
+    label: Option<model::Label>,
 }
 
 struct TableB {
@@ -384,9 +387,9 @@ pub(super) struct Sheet {
     by_tag: std::collections::HashMap<String, Vec<usize>>,
     /// `*` rules.
     any: Vec<usize>,
-    /// Word's `@list l1:level2 { mso-level-number-format: … }` rules: whether that level of that
-    /// list is numbered.
-    word_levels: std::collections::HashMap<(u32, u8), bool>,
+    /// Word's `@list l1:level2 { mso-level-number-format: …; mso-level-text: … }` rules: whether
+    /// that level of that list is numbered, and how it shows its number.
+    word_levels: std::collections::HashMap<(u32, u8), (bool, Option<model::Label>)>,
 }
 
 impl Sheet {
@@ -440,11 +443,18 @@ pub(super) fn parse_sheet(css: &str, out: &mut Sheet) {
             if let Some((list, level)) = word_list_level(at)
                 && out.word_levels.len() < MAX_RULES
             {
-                let numbered = self::decls(decls)
-                    .filter(|(k, _)| k == "mso-level-number-format")
-                    .last()
-                    .is_none_or(|(_, v)| !matches!(v.trim().to_ascii_lowercase().as_str(), "bullet" | "image" | "none"));
-                out.word_levels.insert((list, level), numbered);
+                let format = self::decls(decls).filter(|(k, _)| k == "mso-level-number-format").last().map(|(_, v)| v.trim().to_ascii_lowercase());
+                let numbered = format.as_deref().is_none_or(|v| !matches!(v, "bullet" | "image" | "none"));
+                let label = numbered.then(|| {
+                    let text = self::decls(decls)
+                        .filter(|(k, _)| k == "mso-level-text")
+                        .last()
+                        .map(|(_, v)| css_unescape(v.trim().trim_matches(['"', '\''])))
+                        .filter(|t| t.contains('%'))
+                        .unwrap_or_else(|| format!("%{level}."));
+                    model::Label::of_level(word_number_format(format.as_deref().unwrap_or("")), &text)
+                });
+                out.word_levels.insert((list, level), (numbered, label));
             }
             continue;
         }
@@ -462,6 +472,58 @@ pub(super) fn parse_sheet(css: &str, out: &mut Sheet) {
             }
         }
     }
+}
+
+/// Word's `mso-level-number-format` for a numbered level: `arabic` (or none given) is decimal,
+/// and a format this model lacks is decimal too.
+fn word_number_format(v: &str) -> NumFormat {
+    match v {
+        "alpha-lower" => NumFormat::LowerLetter,
+        "alpha-upper" => NumFormat::UpperLetter,
+        "roman-lower" => NumFormat::LowerRoman,
+        "roman-upper" => NumFormat::UpperRoman,
+        "arabic-leading-zero" => NumFormat::DecimalZero,
+        _ => NumFormat::Decimal,
+    }
+}
+
+/// The number format a CSS `list-style-type` names; `None` for a bullet or a type it doesn't
+/// know.
+pub(super) fn css_number_format(v: &str) -> Option<NumFormat> {
+    Some(match v.trim().to_ascii_lowercase().as_str() {
+        "decimal" => NumFormat::Decimal,
+        "decimal-leading-zero" => NumFormat::DecimalZero,
+        "lower-alpha" | "lower-latin" => NumFormat::LowerLetter,
+        "upper-alpha" | "upper-latin" => NumFormat::UpperLetter,
+        "lower-roman" => NumFormat::LowerRoman,
+        "upper-roman" => NumFormat::UpperRoman,
+        _ => return None,
+    })
+}
+
+/// A CSS string's text without its escapes: `\)` is `)`, `\F0B7` is U+F0B7 (bounded: at most
+/// [`MAX_RULE_CSS`] bytes are read).
+fn css_unescape(s: &str) -> String {
+    let mut out = String::new();
+    let mut chars = s.chars().take(MAX_RULE_CSS).peekable();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        let mut hex = String::new();
+        while hex.len() < 6 && chars.peek().is_some_and(char::is_ascii_hexdigit) {
+            hex.extend(chars.next());
+        }
+        if hex.is_empty() {
+            out.extend(chars.next());
+        } else {
+            out.extend(u32::from_str_radix(&hex, 16).ok().and_then(char::from_u32));
+            // One white space ends the escape.
+            chars.next_if(|c| c.is_whitespace());
+        }
+    }
+    out
 }
 
 /// `list l1:level2` (Word's at-rule for a list level): (list, 1-based level).
@@ -683,6 +745,8 @@ impl<'r> Builder<'r> {
             let mut p = Para::default();
             let mut list_level: Option<(bool, usize)> = None;
             let mut li_at: Option<usize> = None;
+            // The innermost `ul`/`ol`, whose own `list-style-type` its items show.
+            let mut list_at: Option<usize> = None;
             let mut lists = 0usize;
             let mut spaced = false;
             // A page's first span stating margins (see below).
@@ -718,6 +782,7 @@ impl<'r> Builder<'r> {
                     ElKind::List(o) => {
                         if list_level.is_none() {
                             list_level = Some((o, 0));
+                            list_at = Some(i);
                         }
                         lists += 1;
                     }
@@ -759,7 +824,8 @@ impl<'r> Builder<'r> {
             if let (Some((o, _)), Some(li)) = (list_level, li_at) {
                 let hint = self.stack.get(li).and_then(|e| e.list).unwrap_or_default();
                 let level = hint.level.unwrap_or(lists.saturating_sub(1).min(8) as u8).min(8);
-                p.list = Some(ListInfo { ordered: hint.ordered.unwrap_or(o), level, start: 1, ..Default::default() });
+                let label = hint.label.or_else(|| list_at.and_then(|l| self.stack.get(l)?.list?.label));
+                p.list = Some(ListInfo { ordered: hint.ordered.unwrap_or(o), level, start: 1, label, ..Default::default() });
                 self.para_cont = self.stack.get(li).is_some_and(|e| e.used);
                 if let Some(e) = self.stack.get_mut(li) {
                     e.used = true;
@@ -770,7 +836,7 @@ impl<'r> Builder<'r> {
                     level: hint.level.unwrap_or(0).min(8),
                     start: 1,
                     list: hint.word_list.unwrap_or(0),
-                    label: None,
+                    label: hint.label,
                 });
                 self.para_cont = false;
             } else {
@@ -1487,7 +1553,10 @@ impl<'r> Builder<'r> {
 
     /// What `name`'s markup says of the list item it holds (see [`El::list`]).
     fn list_hint(&self, name: &str, kind: ElKind, attrs: &[(String, String)], css: &str) -> Option<ListHint> {
-        let style_type = self::decls(css).filter(|(k, _)| k == "list-style-type" || k == "list-style").last().and_then(|(_, v)| {
+        let style = self::decls(css).filter(|(k, _)| k == "list-style-type" || k == "list-style").last().map(|(_, v)| v);
+        // A numbered type's format, as a label (`a.`): CSS writes the number and a period.
+        let label = style.and_then(|v| v.split_whitespace().find_map(css_number_format)).map(|f| model::Label::of_level(f, "%1."));
+        let style_type = style.and_then(|v| {
             v.split_whitespace().find_map(|t| match t.to_ascii_lowercase().as_str() {
                 "disc" | "circle" | "square" | "none" => Some(false),
                 "decimal"
@@ -1507,12 +1576,13 @@ impl<'r> Builder<'r> {
                 // Google Docs states each item's level (`aria-level`), and its nested lists
                 // aren't always inside an item.
                 let level = attr(attrs, "aria-level").and_then(|l| l.trim().parse::<u8>().ok()).filter(|l| (1..=9).contains(l)).map(|l| l - 1);
-                (level.is_some() || style_type.is_some()).then_some(ListHint { ordered: style_type, level, word_list: None })
+                (level.is_some() || style_type.is_some()).then_some(ListHint { ordered: style_type, level, word_list: None, label })
             }
+            ElKind::List(_) => label.map(|label| ListHint { label: Some(label), ..ListHint::default() }),
             ElKind::Block | ElKind::Heading(_) if name != "body" && name != "html" => {
                 let (list, level, lfo) = self::decls(css).filter(|(k, _)| k == "mso-list").last().and_then(|(_, v)| word_list_of(v))?;
-                let numbered = self.sheet.word_levels.get(&(list, level)).copied().unwrap_or(false);
-                Some(ListHint { ordered: Some(numbered), level: Some(level - 1), word_list: Some(lfo.max(1)) })
+                let (numbered, label) = self.sheet.word_levels.get(&(list, level)).copied().unwrap_or((false, None));
+                Some(ListHint { ordered: Some(numbered), level: Some(level - 1), word_list: Some(lfo.max(1)), label })
             }
             _ => None,
         }

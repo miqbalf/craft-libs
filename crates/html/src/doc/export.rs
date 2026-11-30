@@ -1,4 +1,5 @@
-use super::{Align, Document, FBlock, FTable, Flow, Fmt, Inline, Kind, Para, VAlign, base64_encode, mime_of, model};
+use super::{Align, Document, FBlock, FTable, Flow, Fmt, Inline, Kind, ListInfo, Para, VAlign, base64_encode, mime_of, model};
+use craft_wordmodel::section::NumFormat;
 
 // ---------------------------------------------------------------------------------------------
 // Export
@@ -238,6 +239,38 @@ fn trim_num(v: f32) -> String {
 }
 
 fn para_attrs(p: &Para) -> String {
+    style_attr(para_css(p))
+}
+
+/// ` style="…"` for `css`, or nothing.
+fn style_attr(css: Vec<String>) -> String {
+    if css.is_empty() { String::new() } else { format!(" style=\"{}\"", css.join(";")) }
+}
+
+/// A list item's attributes: [`para_attrs`], and its level's number format where it isn't
+/// decimal (`list-style-type:lower-alpha`), so another editor numbers it the same way.
+fn li_attrs(p: &Para, li: ListInfo) -> String {
+    let mut css = para_css(p);
+    if let Some(t) = li.label.filter(|_| li.ordered).and_then(|l| css_list_type(l.format)) {
+        css.push(format!("list-style-type:{t}"));
+    }
+    style_attr(css)
+}
+
+/// The CSS `list-style-type` of a number format that isn't decimal, when CSS has one.
+fn css_list_type(f: NumFormat) -> Option<&'static str> {
+    Some(match f {
+        NumFormat::LowerLetter => "lower-alpha",
+        NumFormat::UpperLetter => "upper-alpha",
+        NumFormat::LowerRoman => "lower-roman",
+        NumFormat::UpperRoman => "upper-roman",
+        NumFormat::DecimalZero => "decimal-leading-zero",
+        _ => return None,
+    })
+}
+
+/// The inline CSS of a paragraph's own formatting.
+fn para_css(p: &Para) -> Vec<String> {
     let mut css: Vec<String> = Vec::new();
     if let Some(a) = align_css(p.align) {
         css.push(a.to_string());
@@ -248,7 +281,7 @@ fn para_attrs(p: &Para) -> String {
     if let Some(bg) = p.extra.as_ref().and_then(|x| x.shading) {
         css.push(format!("background-color:#{}", bg.hex()));
     }
-    if css.is_empty() { String::new() } else { format!(" style=\"{}\"", css.join(";")) }
+    css
 }
 
 fn para_html(p: &Para) -> String {
@@ -425,7 +458,7 @@ fn blocks_html(blocks: &[FBlock], out: &mut String, depth: usize) {
                         top.1 = true;
                     }
                     let body = inlines_html(&q.inlines);
-                    let attrs = para_attrs(q);
+                    let attrs = li_attrs(q, li);
                     out.push_str(&format!("<li{attrs}>{body}"));
                     i += 1;
                 }
