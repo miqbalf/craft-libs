@@ -48,6 +48,23 @@ struct El {
     page_break_after: bool,
     /// Li: a paragraph of this item was already emitted.
     used: bool,
+    /// Its text isn't the document's: the list label Word writes before a list paragraph's text
+    /// (`mso-list:Ignore`), which the list itself shows.
+    hidden: bool,
+    /// A list item its markup states another way than `ul`/`ol` nesting: Word's list paragraphs
+    /// (`mso-list:l1 level2 lfo1`), or an item's own `aria-level` and `list-style-type`.
+    list: Option<ListHint>,
+}
+
+/// What an element says of the list item it holds (see [`El::list`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct ListHint {
+    /// Numbered (`Some(true)`), bulleted (`Some(false)`) or as its list says.
+    ordered: Option<bool>,
+    /// 0-based level, when stated.
+    level: Option<u8>,
+    /// Word's list paragraph: its list (`lfo`) and that it is one without `ul`/`ol` around it.
+    word_list: Option<u32>,
 }
 
 struct TableB {
@@ -323,6 +340,9 @@ pub(super) struct Sheet {
     by_tag: std::collections::HashMap<String, Vec<usize>>,
     /// `*` rules.
     any: Vec<usize>,
+    /// Word's `@list l1:level2 { mso-level-number-format: … }` rules: whether that level of that
+    /// list is numbered.
+    word_levels: std::collections::HashMap<(u32, u8), bool>,
 }
 
 impl Sheet {
@@ -372,7 +392,19 @@ pub(super) fn parse_sheet(css: &str, out: &mut Sheet) {
         }
         let decls = body.get(..end).unwrap_or("");
         rest = body.get(end + 1..).unwrap_or("");
-        if selectors.starts_with('@') || decls.contains('{') || decls.len() > MAX_RULE_CSS {
+        if let Some(at) = selectors.strip_prefix('@') {
+            if let Some((list, level)) = word_list_level(at)
+                && out.word_levels.len() < MAX_RULES
+            {
+                let numbered = self::decls(decls)
+                    .filter(|(k, _)| k == "mso-level-number-format")
+                    .last()
+                    .is_none_or(|(_, v)| !matches!(v.trim().to_ascii_lowercase().as_str(), "bullet" | "image" | "none"));
+                out.word_levels.insert((list, level), numbered);
+            }
+            continue;
+        }
+        if decls.contains('{') || decls.len() > MAX_RULE_CSS {
             continue;
         }
         let (count, decls) = (decls.split(';').count(), Arc::<str>::from(decls));
@@ -386,6 +418,33 @@ pub(super) fn parse_sheet(css: &str, out: &mut Sheet) {
             }
         }
     }
+}
+
+/// `list l1:level2` (Word's at-rule for a list level): (list, 1-based level).
+fn word_list_level(at: &str) -> Option<(u32, u8)> {
+    let rest = at.trim().strip_prefix("list")?.trim_start();
+    let (list, level) = rest.split_once(':')?;
+    let list = list.trim().strip_prefix('l')?.parse().ok()?;
+    let level: u8 = level.trim().strip_prefix("level")?.parse().ok()?;
+    (1..=9).contains(&level).then_some((list, level))
+}
+
+/// Word's `mso-list` on a list paragraph (`l1 level2 lfo3`): (list `l`, 1-based level, `lfo`).
+/// `Ignore` (its label) and `none` aren't list paragraphs.
+fn word_list_of(value: &str) -> Option<(u32, u8, u32)> {
+    let (mut list, mut level, mut lfo) = (None, None, None);
+    for tok in value.split_whitespace() {
+        let tok = tok.to_ascii_lowercase();
+        if let Some(n) = tok.strip_prefix("level") {
+            level = n.parse::<u8>().ok().filter(|l| (1..=9).contains(l));
+        } else if let Some(n) = tok.strip_prefix("lfo") {
+            lfo = n.parse::<u32>().ok();
+        } else if let Some(n) = tok.strip_prefix('l') {
+            list = n.parse::<u32>().ok();
+        }
+    }
+    let list = list?;
+    Some((list, level.unwrap_or(1), lfo.unwrap_or(list.saturating_add(1))))
 }
 
 /// `p`, `.note`, `p.note.wide` or `*`: (element name, classes). Class names may start with a
@@ -645,12 +704,31 @@ impl<'r> Builder<'r> {
             if self.page && !spaced {
                 p.spacing.line = Some(LineSpacing::Multiple(1.0));
             }
+            // Word's list paragraph: a `p` with `mso-list`, not inside `ul`/`ol`.
+            let word_list = self
+                .stack
+                .iter()
+                .rev()
+                .take_while(|e| !matches!(e.kind, ElKind::Cell | ElKind::Table))
+                .filter(|e| e.kind != ElKind::Inline)
+                .find_map(|e| e.list.filter(|h| h.word_list.is_some()));
             if let (Some((o, _)), Some(li)) = (list_level, li_at) {
-                p.list = Some(ListInfo { ordered: o, level: lists.saturating_sub(1).min(8) as u8, start: 1, ..Default::default() });
+                let hint = self.stack.get(li).and_then(|e| e.list).unwrap_or_default();
+                let level = hint.level.unwrap_or(lists.saturating_sub(1).min(8) as u8).min(8);
+                p.list = Some(ListInfo { ordered: hint.ordered.unwrap_or(o), level, start: 1, ..Default::default() });
                 self.para_cont = self.stack.get(li).is_some_and(|e| e.used);
                 if let Some(e) = self.stack.get_mut(li) {
                     e.used = true;
                 }
+            } else if let Some(hint) = word_list {
+                p.list = Some(ListInfo {
+                    ordered: hint.ordered.unwrap_or(false),
+                    level: hint.level.unwrap_or(0).min(8),
+                    start: 1,
+                    list: hint.word_list.unwrap_or(0),
+                    label: None,
+                });
+                self.para_cont = false;
             } else {
                 self.para_cont = false;
             }
@@ -757,7 +835,7 @@ impl<'r> Builder<'r> {
             title.push_str(t);
             return;
         }
-        if self.in_head() {
+        if self.in_head() || self.stack.last().is_some_and(|e| e.hidden) {
             return;
         }
         if t.is_empty() {
@@ -1020,6 +1098,8 @@ impl<'r> Builder<'r> {
                 let fmt = self.fmt();
                 self.start_para().push_text("\u{200B}", &fmt);
             }
+            // A picture bullet Word writes as the label of a list paragraph: the list shows it.
+            "img" if self.stack.last().is_some_and(|e| e.hidden) => {}
             "img" => {
                 let alt = attr(attrs, "alt").unwrap_or("").to_string();
                 let dim = |key: &str| attr(attrs, key).and_then(|v| v.trim().trim_end_matches("px").trim().parse::<f32>().ok()).map(|p| p * 0.75);
@@ -1239,6 +1319,9 @@ impl<'r> Builder<'r> {
         let spacing =
             if (kind != ElKind::Inline || self.page) && !matches!(name, "body" | "html") { block_spacing(&css) } else { Spacing::default() };
         let auto_margins = self.page && (name == "p" || matches!(kind, ElKind::Heading(_)));
+        let hidden =
+            self.stack.last().is_some_and(|e| e.hidden) || self::decls(&css).any(|(k, v)| k == "mso-list" && v.trim().eq_ignore_ascii_case("ignore"));
+        let list = self.list_hint(name, kind, attrs, &css);
         self.stack.push(El {
             name: name.to_string(),
             kind,
@@ -1251,7 +1334,42 @@ impl<'r> Builder<'r> {
             page_break,
             page_break_after,
             used: false,
+            hidden,
+            list,
         });
+    }
+
+    /// What `name`'s markup says of the list item it holds (see [`El::list`]).
+    fn list_hint(&self, name: &str, kind: ElKind, attrs: &[(String, String)], css: &str) -> Option<ListHint> {
+        let style_type = self::decls(css).filter(|(k, _)| k == "list-style-type" || k == "list-style").last().and_then(|(_, v)| {
+            v.split_whitespace().find_map(|t| match t.to_ascii_lowercase().as_str() {
+                "disc" | "circle" | "square" | "none" => Some(false),
+                "decimal"
+                | "decimal-leading-zero"
+                | "lower-alpha"
+                | "upper-alpha"
+                | "lower-latin"
+                | "upper-latin"
+                | "lower-roman"
+                | "upper-roman"
+                | "lower-greek" => Some(true),
+                _ => None,
+            })
+        });
+        match kind {
+            ElKind::Li => {
+                // Google Docs states each item's level (`aria-level`), and its nested lists
+                // aren't always inside an item.
+                let level = attr(attrs, "aria-level").and_then(|l| l.trim().parse::<u8>().ok()).filter(|l| (1..=9).contains(l)).map(|l| l - 1);
+                (level.is_some() || style_type.is_some()).then_some(ListHint { ordered: style_type, level, word_list: None })
+            }
+            ElKind::Block | ElKind::Heading(_) if name != "body" && name != "html" => {
+                let (list, level, lfo) = self::decls(css).filter(|(k, _)| k == "mso-list").last().and_then(|(_, v)| word_list_of(v))?;
+                let numbered = self.sheet.word_levels.get(&(list, level)).copied().unwrap_or(false);
+                Some(ListHint { ordered: Some(numbered), level: Some(level - 1), word_list: Some(lfo.max(1)) })
+            }
+            _ => None,
+        }
     }
 
     pub(super) fn end(&mut self, name: &str) {
