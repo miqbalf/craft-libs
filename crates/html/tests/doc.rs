@@ -91,3 +91,5 @@ proptest::proptest! {
         let _ = craft_html::doc::export(&d);
     }
 }
+#[path = "doc/clipboard.rs"]
+mod clipboard;

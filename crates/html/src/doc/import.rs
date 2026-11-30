@@ -14,6 +14,7 @@ pub fn parse_with(s: &str, images: ImageLoader) -> Flow {
 }
 
 pub(super) fn parse_in(s: &str, images: ImageLoader, page: bool) -> Flow {
+    let s = without_clipboard_header(s);
     // HTML normalizes input newlines before tokenization, not after decoding character references.
     let normalized = if s.contains('\r') {
         let mut out = String::with_capacity(s.len());
@@ -71,6 +72,20 @@ pub(super) fn parse_in(s: &str, images: ImageLoader, page: bool) -> Flow {
         }
     }
     b.finish()
+}
+
+/// `s` without the header Windows puts before the HTML on its clipboard ("HTML Format":
+/// `Version:1.0`, `StartHTML:…`, `StartFragment:…` lines), which isn't text of the document.
+fn without_clipboard_header(s: &str) -> &str {
+    let head = s.trim_start_matches('\u{FEFF}').trim_start();
+    if !head.starts_with("Version:") {
+        return s;
+    }
+    // The header is `name:value` lines; the HTML starts at the first `<`.
+    match head.find('<') {
+        Some(i) if head.get(..i).is_some_and(|h| h.lines().all(|l| l.trim().is_empty() || l.contains(':'))) => head.get(i..).unwrap_or(s),
+        _ => s,
+    }
 }
 
 /// Collapse white space inside ruby markup as body text does (HTML's white space only: an
