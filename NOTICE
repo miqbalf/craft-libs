@@ -30,6 +30,10 @@ crates/cms/tests/data/FOGRA39.txt: FOGRA39 characterisation data, distributed un
   the data are distributed unmodified and Fogra is identified as the source. The designation
   FOGRAxx may be used solely to identify the respective reference data. Such use does not
   imply certification, approval or endorsement by Fogra."
+crates/html/tests/fixtures/clipboard/word/upstream-ooxml/: Apache-2.0, Microsoft Word clipboard
+  captures from ChristopherVR/ooxml (Copyright ChristopherVR; upstream LICENSE and NOTICE kept there).
+crates/html/tests/fixtures/clipboard/google-docs/upstream-mr0grog/lists.copy.html: BSD-3-Clause,
+  Copyright (c) 2018, Rob Brackett (google-docs-to-markdown; licence text kept there).
 crates/text/assets/hyphen/en-us.dic: public domain, derived from the Moby Hyphenator II list by
   Grady Ward (Project Gutenberg eBook #3204).
 crates/proof/data/en-words.dic: public domain, the words of the Moby Hyphenator II list by Grady

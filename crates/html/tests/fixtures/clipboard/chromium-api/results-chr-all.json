@@ -1,0 +1,440 @@
+{
+  "chromiumVersion": "131.0.6778.33",
+  "mode": "headful under Xvfb (X11 clipboard)",
+  "chr-synthetic": {
+    "__step": "S6",
+    "s1_write_png": "ok",
+    "s1_paste": {
+      "types": [
+        "Files"
+      ],
+      "data": {
+        "Files": {
+          "len": 0,
+          "head": ""
+        }
+      },
+      "items": [
+        {
+          "kind": "file",
+          "type": "image/png"
+        }
+      ],
+      "files": [
+        {
+          "name": "image.png",
+          "type": "image/png",
+          "size": 5093
+        }
+      ],
+      "filesLength": 1
+    },
+    "s1_read": {
+      "items": [
+        {
+          "types": [
+            "image/png"
+          ],
+          "blobs": {
+            "image/png": {
+              "size": 5093,
+              "type": "image/png"
+            }
+          }
+        }
+      ]
+    },
+    "s2_write": "ok",
+    "s2_paste": {
+      "types": [
+        "text/html",
+        "text/plain",
+        "Files"
+      ],
+      "data": {
+        "text/html": {
+          "len": 142,
+          "head": "<html><head></head><body><p><b>bold</b> <span style=\"color:#c00000\">red</span></p><img src=\"data:image/png;base64,iVBORw0KGgo=\"></body></html>"
+        },
+        "text/plain": {
+          "len": 8,
+          "head": "bold red"
+        },
+        "Files": {
+          "len": 0,
+          "head": ""
+        }
+      },
+      "items": [
+        {
+          "kind": "file",
+          "type": "image/png"
+        },
+        {
+          "kind": "string",
+          "type": "text/html"
+        },
+        {
+          "kind": "string",
+          "type": "text/plain"
+        }
+      ],
+      "files": [
+        {
+          "name": "image.png",
+          "type": "image/png",
+          "size": 5093
+        }
+      ],
+      "filesLength": 1
+    },
+    "s2_read": {
+      "items": [
+        {
+          "types": [
+            "image/png",
+            "text/html",
+            "text/plain"
+          ],
+          "blobs": {
+            "image/png": {
+              "size": 5093,
+              "type": "image/png"
+            },
+            "text/html": {
+              "size": 103,
+              "type": "text/html",
+              "text": "<p><b>bold</b> <span style=\"color:#c00000\">red</span></p><img src=\"data:image/png;base64,iVBORw0KGgo=\">"
+            },
+            "text/plain": {
+              "size": 8,
+              "type": "text/plain",
+              "text": "bold red"
+            }
+          }
+        }
+      ]
+    },
+    "s3_rtf_write": "NotAllowedError: Failed to execute 'write' on 'Clipboard': Type text/rtf not supported on write.",
+    "s3_web_custom_write": "ok",
+    "s3_paste": {
+      "types": [
+        "text/plain"
+      ],
+      "data": {
+        "text/plain": {
+          "len": 5,
+          "head": "plain"
+        }
+      },
+      "items": [
+        {
+          "kind": "string",
+          "type": "text/plain"
+        }
+      ],
+      "files": [],
+      "filesLength": 0
+    },
+    "s3_read": {
+      "items": [
+        {
+          "types": [
+            "web application/x-craft-test",
+            "text/plain"
+          ],
+          "blobs": {
+            "web application/x-craft-test": {
+              "size": 11,
+              "type": "web application/x-craft-test",
+              "text": "{\"craft\":1}"
+            },
+            "text/plain": {
+              "size": 5,
+              "type": "text/plain",
+              "text": "plain"
+            }
+          }
+        }
+      ]
+    },
+    "s3_read_unsanitized_html": {
+      "items": [
+        {
+          "types": [
+            "web application/x-craft-test",
+            "text/plain"
+          ],
+          "blobs": {
+            "web application/x-craft-test": {
+              "size": 11,
+              "type": "web application/x-craft-test",
+              "text": "{\"craft\":1}"
+            },
+            "text/plain": {
+              "size": 5,
+              "type": "text/plain",
+              "text": "plain"
+            }
+          }
+        }
+      ]
+    },
+    "s4_copy_log": [
+      {
+        "typesAfterSet": [
+          "text/plain",
+          "text/html",
+          "text/rtf",
+          "application/x-craft-test"
+        ]
+      }
+    ],
+    "s4_paste": {
+      "types": [
+        "text/html",
+        "text/plain",
+        "application/x-craft-test",
+        "text/rtf"
+      ],
+      "data": {
+        "text/html": {
+          "len": 30,
+          "head": "<p><i>sync</i> <u>html</u></p>"
+        },
+        "text/plain": {
+          "len": 10,
+          "head": "sync plain"
+        },
+        "application/x-craft-test": {
+          "len": 11,
+          "head": "{\"craft\":2}"
+        },
+        "text/rtf": {
+          "len": 0,
+          "head": ""
+        }
+      },
+      "items": [
+        {
+          "kind": "string",
+          "type": "text/html"
+        },
+        {
+          "kind": "string",
+          "type": "text/plain"
+        },
+        {
+          "kind": "string",
+          "type": "application/x-craft-test"
+        },
+        {
+          "kind": "string",
+          "type": "text/rtf"
+        }
+      ],
+      "files": [],
+      "filesLength": 0
+    },
+    "s4_read": {
+      "items": [
+        {
+          "types": [
+            "text/html",
+            "text/plain"
+          ],
+          "blobs": {
+            "text/html": {
+              "size": 30,
+              "type": "text/html",
+              "text": "<p><i>sync</i> <u>html</u></p>"
+            },
+            "text/plain": {
+              "size": 10,
+              "type": "text/plain",
+              "text": "sync plain"
+            }
+          }
+        }
+      ]
+    },
+    "s5_lo_paste": {
+      "types": [
+        "text/html",
+        "text/plain",
+        "text/rtf"
+      ],
+      "data": {
+        "text/html": {
+          "len": 4309,
+          "head": "<!DOCTYPE html>\n<html>\n<head>\n\t<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\"/>\n\t<title>CP-W0 rich sample</title>\n\t<meta name=\"generator\" content=\"LibreOffice 24.2.7.2 (Linux)\"/>\n\t<meta name=\"created\" content=\"00:00:00\"/>\n\t<meta name=\"changed\" content=\"00:00:00\"/>\n\t<meta name=\"Ap"
+        },
+        "text/plain": {
+          "len": 2,
+          "head": "lo"
+        },
+        "text/rtf": {
+          "len": 0,
+          "head": ""
+        }
+      },
+      "items": [
+        {
+          "kind": "string",
+          "type": "text/html"
+        },
+        {
+          "kind": "string",
+          "type": "text/plain"
+        },
+        {
+          "kind": "string",
+          "type": "text/rtf"
+        }
+      ],
+      "files": [],
+      "filesLength": 0
+    },
+    "s6_read_no_grant": {
+      "timeout": "no answer in 4s (prompt pending)"
+    }
+  },
+  "firefox-from-chromium-png": {
+    "paste": {
+      "types": [
+        "Files"
+      ],
+      "data": {
+        "Files": {
+          "len": 0,
+          "head": ""
+        }
+      },
+      "items": [
+        {
+          "kind": "file",
+          "type": "image/png"
+        }
+      ],
+      "files": [
+        {
+          "name": "image.png",
+          "type": "image/png",
+          "size": 5093
+        }
+      ],
+      "filesLength": 1
+    },
+    "version": "132.0"
+  },
+  "chr-onlyoffice": {
+    "error": "editor frame not found"
+  },
+  "firefox-synthetic": {
+    "version": "132.0",
+    "write_png": "ok",
+    "png_paste": {
+      "types": [
+        "Files"
+      ],
+      "data": {
+        "Files": {
+          "len": 0,
+          "head": ""
+        }
+      },
+      "items": [
+        {
+          "kind": "file",
+          "type": "image/png"
+        }
+      ],
+      "files": [
+        {
+          "name": "image.png",
+          "type": "image/png",
+          "size": 179
+        }
+      ],
+      "filesLength": 1
+    },
+    "copy_log": [
+      {
+        "typesAfterSet": [
+          "text/plain",
+          "text/html",
+          "text/rtf",
+          "application/x-craft-test"
+        ]
+      }
+    ],
+    "sync_paste": {
+      "types": [
+        "application/x-craft-test",
+        "text/html",
+        "text/rtf",
+        "text/plain"
+      ],
+      "data": {
+        "application/x-craft-test": {
+          "len": 11,
+          "head": "{\"craft\":2}"
+        },
+        "text/html": {
+          "len": 18,
+          "head": "<p><i>sync</i></p>"
+        },
+        "text/rtf": {
+          "len": 18,
+          "head": "{\u0000\\\u0000r\u0000t\u0000f\u00001\u0000 \u0000x\u0000}\u0000"
+        },
+        "text/plain": {
+          "len": 10,
+          "head": "sync plain"
+        }
+      },
+      "items": [
+        {
+          "kind": "string",
+          "type": "application/x-craft-test"
+        },
+        {
+          "kind": "string",
+          "type": "text/html"
+        },
+        {
+          "kind": "string",
+          "type": "text/rtf"
+        },
+        {
+          "kind": "string",
+          "type": "text/plain"
+        }
+      ],
+      "files": [],
+      "filesLength": 0
+    },
+    "read": {
+      "items": [
+        {
+          "types": [
+            "text/html",
+            "text/plain"
+          ],
+          "blobs": {
+            "text/html": {
+              "size": 18,
+              "type": "text/html",
+              "text": "<p><i>sync</i></p>"
+            },
+            "text/plain": {
+              "size": 10,
+              "type": "text/plain",
+              "text": "sync plain"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
