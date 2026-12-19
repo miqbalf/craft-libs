@@ -5,10 +5,10 @@
 //! servers with and without pretty URLs. It never adds `openfile=true`, which can
 //! open the file in a viewer or editor instead of showing its sharing.
 //!
-//! NOTE (file id): if a file id becomes available later (for example from the desktop client's
-//! sync journal), `{server}/index.php/f/{fileId}` lands on the file with its Sharing tab open (R1: Files
-//! redirects it to `/apps/files/files/{fileId}?dir=…&opendetails=`). Change only this builder.
-//! The web host does not use this URL: the Nextcloud page builds its own from the file id.
+//! With a file id (the launcher's live session knows it), [`file_sharing_url`] opens the file
+//! itself with its details, where the Sharing tab is: `{server}/index.php/apps/files/files/{fileId}
+//! ?dir=<parent folder>&opendetails=true` (R1: the form Files redirects `/index.php/f/{fileId}` to).
+//! The web host uses neither URL: the Nextcloud page builds its own from the file id.
 
 /// The Files app's path below the server base URL.
 pub const FILES_APP_PATH: &str = "/index.php/apps/files/";
@@ -18,11 +18,24 @@ pub const FILES_APP_PATH: &str = "/index.php/apps/files/";
 /// Each folder name is percent-encoded; the `/` between them stays.
 pub fn sharing_url(server: &str, remote_path: &str) -> String {
     let server = server.trim_end_matches('/');
+    format!("{server}{FILES_APP_PATH}?dir={}", parent_dir(remote_path))
+}
+
+/// The Nextcloud Files URL that opens file `file_id` (at `remote_path` in the user's files,
+/// starting with `/`) on `server` (base URL, a trailing `/` is ignored) with its details shown:
+/// `{server}{FILES_APP_PATH}files/{file_id}?dir=<parent folder>&opendetails=true`. The folder is
+/// encoded as in [`sharing_url`].
+pub fn file_sharing_url(server: &str, file_id: u64, remote_path: &str) -> String {
+    let server = server.trim_end_matches('/');
+    format!("{server}{FILES_APP_PATH}files/{file_id}?dir={}&opendetails=true", parent_dir(remote_path))
+}
+
+/// The folder holding `remote_path`, each name percent-encoded, `/` for the root.
+fn parent_dir(remote_path: &str) -> String {
     let mut names: Vec<&str> = remote_path.split('/').filter(|n| !n.is_empty()).collect();
     names.pop();
     let dir: String = names.iter().map(|n| format!("/{}", encode(n))).collect();
-    let dir = if dir.is_empty() { "/".to_string() } else { dir };
-    format!("{server}{FILES_APP_PATH}?dir={dir}")
+    if dir.is_empty() { "/".to_string() } else { dir }
 }
 
 /// `name` percent-encoded as UTF-8, keeping only RFC 3986 unreserved characters.

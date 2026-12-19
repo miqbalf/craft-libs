@@ -7,13 +7,17 @@
 //!   (`craft-web-host`'s `Host::post_share`) and the page opens its sharing.
 //! - **Desktop** ([`ShareRoute::NextcloudDesktop`]): the open file sits in a folder the Nextcloud
 //!   desktop client syncs ([`desktop_route`]); Share opens [`sharing_url`] in the default browser.
+//! - **Desktop, opened through the launcher** ([`ShareRoute::NextcloudFile`]): the file is the
+//!   launcher's working copy of a Nextcloud file, described by its live-session JSON
+//!   ([`live_route`]); Share opens [`file_sharing_url`], the file itself with its details, in the
+//!   default browser. Apps try this before [`desktop_route`], which knows no such copy.
 //! - **Anything else** ([`ShareRoute::None`]): the app shows [`NO_NEXTCLOUD`], translated in its
 //!   own catalog.
 //!
 //! Save As = Export lives in [`export`]: one format list per app, the file-naming rule, and the
 //! delivery per platform (a download on the web, framed or not; the save dialog on the desktop).
 //!
-//! The crate depends on std and serde only: the apps link it from the miqbalf craft-libs fork next
+//! The crate depends on std, serde and serde_json only: the apps link it from the miqbalf craft-libs fork next
 //! to their storytold `craft-*` pins, so it must not pull in a second copy of any `craft-*` crate.
 
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -21,12 +25,14 @@
 pub mod config;
 mod desktop;
 pub mod export;
+mod live;
 mod path;
 mod url;
 
 pub use desktop::{DesktopEnv, SystemEnv, config_candidates, desktop_route, desktop_route_in};
+pub use live::{MAX_SESSION_BYTES, live_route, live_route_from_json};
 pub use path::Platform;
-pub use url::{FILES_APP_PATH, sharing_url};
+pub use url::{FILES_APP_PATH, file_sharing_url, sharing_url};
 
 use serde::{Deserialize, Serialize};
 
@@ -44,6 +50,10 @@ pub enum ShareRoute {
     /// client's config names none), `remote_path` the file's path in that user's files, starting
     /// with `/`.
     NextcloudDesktop { server: String, user: String, remote_path: String },
+    /// A file the launcher opened from Nextcloud (its live session, [`live_route`]). `server` is
+    /// the account's base URL as the session gave it (a trailing `/` is ignored), `file_id` the
+    /// Nextcloud file id (above 0), `remote_path` the file's path in the user's files, from `/`.
+    NextcloudFile { server: String, file_id: u64, remote_path: String },
     /// No Nextcloud connected: show [`NO_NEXTCLOUD`] and do nothing else.
     None,
 }
@@ -75,6 +85,7 @@ impl ShareRoute {
         match self {
             Self::NextcloudWebHost => ShareAction::PostToHost,
             Self::NextcloudDesktop { server, remote_path, .. } => ShareAction::OpenUrl(sharing_url(server, remote_path)),
+            Self::NextcloudFile { server, file_id, remote_path } => ShareAction::OpenUrl(file_sharing_url(server, *file_id, remote_path)),
             Self::None => ShareAction::Notice(NO_NEXTCLOUD),
         }
     }
@@ -82,5 +93,7 @@ impl ShareRoute {
 
 #[cfg(test)]
 mod export_tests;
+#[cfg(test)]
+mod live_tests;
 #[cfg(test)]
 mod tests;
